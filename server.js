@@ -1078,7 +1078,7 @@ const saleTerms = [
   ],
   [
     "Resizing and returns",
-    "Bespoke pieces made to your design, ring size and stone specifications cannot be returned for a change of mind. Our Asia workshop offers repair and resizing for £130, taking 2–3 months. For resizing or minor adjustments we can recommend reputable local UK jewellers at your own expense. Rights for faulty or misdescribed goods are unaffected. Eligible in-stock pieces retain our 30-day returns policy."
+    "Bespoke pieces made to your design, ring size and stone specifications cannot be returned for a change of mind. Our Hatton Garden workshop offers repairs and resizing starting at £130. We offer one complimentary resizing within six months of handover and a 12-month workmanship warranty from handover. Rights for faulty or misdescribed goods are unaffected. Eligible in-stock pieces retain our 30-day returns policy."
   ],
   [
     "Faults and aftercare",
