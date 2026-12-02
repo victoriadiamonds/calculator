@@ -267,6 +267,13 @@
     </div>
     </aside>
     </div>
+  <details class="salon-section" id="bespokeEstimate"><summary>Bespoke lab-grown diamond estimate</summary>
+<p>Start from the selected design, then choose your metal tier and stone groups for a separate estimate. Confirm bespoke specifications and pricing with the atelier before ordering.</p>
+<button type="button" id="copyDesign">Use selected design</button>
+<label>Metal tier <select id="estimateTier"></select></label>
+<label>Metal <select id="estimateMetal"></select></label>
+<div id="estimateStones"></div><button type="button" id="addEstimateStone">Add stone group</button>
+<p><strong>Estimated selling price </strong><output id="estimateTotal" aria-live="polite"></output></p></details>
   </main>
   <footer class="salon-footer"><span>VICTORIA DIAMONDS</span><span>Every detail, considered.</span></footer>
 
@@ -2145,5 +2152,38 @@ const prismRule=ORDER_CONFIGURATION_RULES[prod.id];
   </script>
 <script src="natural-diamonds-data.js"></script>
 <script src="natural-selector.js"></script>
-<script src="prism-controls.js?v=white-gold"></script></body>
+<script src="prism-controls.js?v=white-gold"></script><script>
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const tier=byId('estimateTier'),metal=byId('estimateMetal'),stones=byId('estimateStones');
+ const options=(select,values)=>values.forEach(v=>select.add(new Option(v,v)));
+ options(tier,Object.keys(PRICING_PACKAGE_MATRIX));
+ options(metal,Object.keys(PRICING_PACKAGE_MATRIX.essential).filter(key=>key!=='silver'));
+ function total(){
+  let sum=PRICING_PACKAGE_MATRIX[tier.value][metal.value];
+  for(const row of stones.children){
+   const [q,c,n]=row.querySelectorAll('select,input');
+   if(!n.checkValidity()||!n.value){byId('estimateTotal').value='Enter a whole quantity.';return;}
+   sum+=DIAMOND_PRICES[q.value][c.value]*Number(n.value);
+  }
+  byId('estimateTotal').value=formatGBPRate(sellingPrice(sum));
+ }
+ function add(quality='select',carat='0.25',qty=1){
+  const row=document.createElement('fieldset');
+  row.innerHTML='<legend>Diamond group</legend><label>Quality <select></select></label><label>Carat per stone <select></select></label><label>Quantity <input type="number" min="1" step="1" required></label><button type="button">Remove</button>';
+  const [q,c,n]=row.querySelectorAll('select,input');options(q,Object.keys(DIAMOND_PRICES));q.value=Object.hasOwn(DIAMOND_PRICES,quality)?quality:'select';
+  function sizes(desired){c.replaceChildren();options(c,Object.keys(DIAMOND_PRICES[q.value]).filter(k=>Number.isFinite(DIAMOND_PRICES[q.value][k])));const match=[...c.options].find(o=>Number(o.value)===Number(desired));if(match)c.value=match.value;}
+  sizes(carat);n.value=qty;q.onchange=()=>{sizes(c.value);total()};row.querySelector('button').onclick=()=>{row.remove();total()};stones.append(row);total();
+ }
+ function copy(){
+  const config=computePricing();stones.replaceChildren();
+  if(config?.packageKey)tier.value=config.packageKey;
+  if([...metal.options].some(option=>option.value===config?.metalKey))metal.value=config.metalKey;
+  const entries=config?.entries?.filter(e=>e.caratNum>0&&e.qty>0)||[];
+  if(entries.length&&entries.every(e=>Object.hasOwn(DIAMOND_PRICES,e.quality)))entries.forEach(e=>add(e.quality,e.carat,e.qty));else add();
+ }
+ byId('copyDesign').onclick=copy;byId('addEstimateStone').onclick=()=>add();byId('bespokeEstimate').oninput=total;
+ byId('bespokeEstimate').addEventListener('toggle',()=>{if(byId('bespokeEstimate').open&&!stones.children.length)copy()});
+})();
+</script></body>
 </html>
