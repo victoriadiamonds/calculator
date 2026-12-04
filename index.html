@@ -2164,16 +2164,21 @@ const prismRule=ORDER_CONFIGURATION_RULES[prod.id];
   for(const row of stones.children){
    const [q,c,n]=row.querySelectorAll('select,input');
    if(!n.checkValidity()||!n.value){byId('estimateTotal').value='Enter a whole quantity.';return;}
-   sum+=DIAMOND_PRICES[q.value][c.value]*Number(n.value);
+   if(Number(n.value)===0)continue;
+   const manual=row.querySelector('.manual-rate');
+   if(c.value==='0.60'&&(!manual.value||!manual.checkValidity())){byId('estimateTotal').value='Enter the quoted 0.60 ct price per stone.';return;}
+   sum+=(c.value==='0.60'?Number(manual.value):DIAMOND_PRICES[q.value][c.value])*Number(n.value);
   }
   byId('estimateTotal').value=formatGBPRate(sellingPrice(sum));
  }
  function add(quality='select',carat='0.25',qty=1){
   const row=document.createElement('fieldset');
-  row.innerHTML='<legend>Diamond group</legend><label>Quality <select></select></label><label>Carat per stone <select></select></label><label>Quantity <input type="number" min="1" step="1" required></label><button type="button">Remove</button>';
+  row.innerHTML='<legend>Diamond group</legend><label>Quality <select></select></label><label>Carat per stone <select></select></label><label>Quantity <input type="number" min="0" step="1" required></label><label hidden>Quoted GBP per 0.60 ct stone <input class="manual-rate" type="number" min="0.01" step="0.01"></label><button type="button">Remove</button>';
   const [q,c,n]=row.querySelectorAll('select,input');options(q,Object.keys(DIAMOND_PRICES));q.value=Object.hasOwn(DIAMOND_PRICES,quality)?quality:'select';
-  function sizes(desired){c.replaceChildren();options(c,Object.keys(DIAMOND_PRICES[q.value]).filter(k=>Number.isFinite(DIAMOND_PRICES[q.value][k])));const match=[...c.options].find(o=>Number(o.value)===Number(desired));if(match)c.value=match.value;}
-  sizes(carat);n.value=qty;q.onchange=()=>{sizes(c.value);total()};row.querySelector('button').onclick=()=>{row.remove();total()};stones.append(row);total();
+  function sizes(desired){c.replaceChildren();options(c,Object.keys(DIAMOND_PRICES[q.value]).filter(k=>Number.isFinite(DIAMOND_PRICES[q.value][k])));c.add(new Option('0.60 ct (manual quote)','0.60'));const match=[...c.options].find(o=>Number(o.value)===Number(desired));if(match)c.value=match.value;}
+  const manual=row.querySelector('.manual-rate');
+  function showRate(){manual.parentElement.hidden=c.value!=='0.60';}
+  sizes(carat);showRate();c.onchange=()=>{showRate();total()};n.value=qty;q.onchange=()=>{sizes(c.value);showRate();total()};row.querySelector('button').onclick=()=>{row.remove();total()};stones.append(row);total();
  }
  function copy(){
   const config=computePricing();stones.replaceChildren();
@@ -2181,6 +2186,7 @@ const prismRule=ORDER_CONFIGURATION_RULES[prod.id];
   if([...metal.options].some(option=>option.value===config?.metalKey))metal.value=config.metalKey;
   const entries=config?.entries?.filter(e=>e.caratNum>0&&e.qty>0)||[];
   if(entries.length&&entries.every(e=>Object.hasOwn(DIAMOND_PRICES,e.quality)))entries.forEach(e=>add(e.quality,e.carat,e.qty));else add();
+  while(stones.children.length<3)add('select','0.25',0);
  }
  byId('copyDesign').onclick=copy;byId('addEstimateStone').onclick=()=>add();byId('bespokeEstimate').oninput=total;
  byId('bespokeEstimate').addEventListener('toggle',()=>{if(byId('bespokeEstimate').open&&!stones.children.length)copy()});
