@@ -2069,6 +2069,14 @@ function computePricing(params) {
     throw new Error('Colour Diamond Collection pieces are available in gold or platinum.');
   }
   if(rule?.labOnly && natural) throw new Error('This design uses its listed lab-grown diamonds.');
+  if (natural && rule?.weddingBand) {
+    const fixed = rule.fixedDiamonds[0];
+    const stone = naturalEntries[0];
+    if (naturalEntries.length !== 1 || stone.shape !== 'Round' ||
+        stone.caratNum !== Number(fixed.carat) || stone.qty !== fixed.qty) {
+      throw new Error('Choose the fixed natural diamond design for this wedding band.');
+    }
+  }
   if(rule?.initialRequired && !/^[A-Z]$/.test(String(params.initial||''))) throw new Error('Choose one initial from A to Z.');
   if(rule?.braceletMetalTier) params={...params,braceletMetalTier:rule.braceletMetalTier};
   if (!natural && rule?.fixedDiamonds) params = {...params, diamonds: rule.fixedDiamonds};
