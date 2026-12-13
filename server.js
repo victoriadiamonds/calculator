@@ -1134,8 +1134,10 @@ function receiptSpecifications(order) {
   const metals = { gold: 'Yellow gold', 'white-gold': 'White gold', 'rose-gold': 'Rose gold', platinum: 'Platinum', silver: 'Silver' };
   const purity = metal === 'silver' ? pricing.purity : null;
   const prefix = metal?.includes('gold') && pricing.karat ? pricing.karat + 'K ' : purity ? purity + ' ' : '';
-  const stones = (pricing.entries || []).filter(e => Number(e.caratNum || e.carat) > 0)
-    .map(e => [e.qty + ' × ' + (e.caratNum || e.carat) + ' ct', e.quality].filter(Boolean).join(' · '));
+  const entries = (pricing.entries || []).filter(e => Number(e.caratNum || e.carat) > 0);
+  const stones = entries.length && entries.every(e => Number(e.caratNum || e.carat) < 1)
+    ? [entries.reduce((sum,e)=>sum+Number(e.caratNum || e.carat)*e.qty,0).toFixed(2)+' ct total']
+    : entries.map(e => [e.qty + ' × ' + (e.caratNum || e.carat) + ' ct', e.quality].filter(Boolean).join(' · '));
   return [['Metal', metal && prefix + (metals[metal] || metal)], ['Ring size', order.ringSize],
     ['Diamond origin', order.diamondOrigin], ['Stone specifications', stones.join('; ')]].filter(([, value]) => value);
 }

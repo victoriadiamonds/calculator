@@ -1268,6 +1268,17 @@ const PRODUCTS_BY_COLLECTION = {
   foreverBond: {
 
     essentials: [
+      {"id": "fb_s_ember_trio", "name": "Ember Trio", "type": "ring"},
+      {"id": "fb_s_sunlit_trio", "name": "Sunlit Trio", "type": "ring"},
+      {"id": "fb_s_frost_trio", "name": "Frost Trio", "type": "ring"},
+      {"id": "fb_s_twin_meridian", "name": "Twin Meridian", "type": "ring"},
+      {"id": "fb_s_blue_interval", "name": "Blue Interval", "type": "ring"},
+      {"id": "fb_s_offset_meridian", "name": "Offset Meridian", "type": "ring"},
+      {"id": "fb_s_golden_arc", "name": "Golden Arc", "type": "ring"},
+      {"id": "fb_s_frosted_pair", "name": "Frosted Pair", "type": "ring"},
+      {"id": "fb_s_glacier_half", "name": "Glacier Half", "type": "ring"},
+      {"id": "fb_s_bright_interval", "name": "Bright Interval", "type": "ring"},
+
 
       {
         id: 'fb_s_moment_to_shine',
@@ -2028,7 +2039,7 @@ function getPackageFromWeight(weight) {
 
 function getMetalPricePerGram(metal, karat, purity) {
 
-  if (['gold', 'white-gold'].includes(metal)) {
+  if (['gold', 'white-gold', 'rose-gold'].includes(metal)) {
     return BASE.gold24 * (Number(karat) / 24);
   }
 
@@ -2243,7 +2254,7 @@ function computePricing(params) {
 
     metalKey = 'silver';
 
-  } else if (['gold', 'white-gold'].includes(metal)) {
+  } else if (['gold', 'white-gold', 'rose-gold'].includes(metal)) {
 
     metalKey = String(karat) + 'K';
 
@@ -2332,8 +2343,9 @@ function computePricing(params) {
       Number(d.qty) || 0;
 
 
-    const total =
-      price * diamondQty;
+    // The Blue Interval setting replaces four white stones with the approved blue group.
+    const accent = i === 0 && rule?.blueAccent;
+    const total = accent ? price * (diamondQty - accent.qty) + accent.total : price * diamondQty;
 
 
     diamondPrice += total;

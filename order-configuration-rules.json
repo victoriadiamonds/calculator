@@ -1,4 +1,14 @@
 {
+  "fb_s_ember_trio": {"weddingBand": true, "labOnly": true, "fixedDiamonds": [{"quality": "select", "carat": "0.10", "qty": 3}]},
+  "fb_s_sunlit_trio": {"weddingBand": true, "labOnly": true, "fixedDiamonds": [{"quality": "select", "carat": "0.10", "qty": 3}]},
+  "fb_s_frost_trio": {"weddingBand": true, "labOnly": true, "fixedDiamonds": [{"quality": "select", "carat": "0.10", "qty": 3}]},
+  "fb_s_twin_meridian": {"weddingBand": true, "labOnly": true, "fixedDiamonds": [{"quality": "select", "carat": "0.05", "qty": 18}]},
+  "fb_s_blue_interval": {"weddingBand": true, "labOnly": true, "fixedDiamonds": [{"quality": "select", "carat": "0.05", "qty": 7}], "blueAccent": {"qty": 4, "total": 125.0}},
+  "fb_s_offset_meridian": {"weddingBand": true, "labOnly": true, "fixedDiamonds": [{"quality": "select", "carat": "0.05", "qty": 11}]},
+  "fb_s_golden_arc": {"weddingBand": true, "labOnly": true, "fixedDiamonds": [{"quality": "select", "carat": "0.05", "qty": 15}]},
+  "fb_s_frosted_pair": {"weddingBand": true, "labOnly": true, "fixedDiamonds": [{"quality": "select", "carat": "0.10", "qty": 2}]},
+  "fb_s_glacier_half": {"weddingBand": true, "labOnly": true, "fixedDiamonds": [{"quality": "select", "carat": "0.05", "qty": 19}]},
+  "fb_s_bright_interval": {"weddingBand": true, "labOnly": true, "fixedDiamonds": [{"quality": "select", "carat": "0.05", "qty": 9}]},
   "ds_s_luminea": {
     "fixedDiamonds": [
       {
