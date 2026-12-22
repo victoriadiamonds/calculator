@@ -447,6 +447,13 @@ function validateCheckoutRequest(body) {
 // HEALTH CHECK
 // =========================
 
+const ever = require('./ever.cjs');
+app.get('/api/v1/ever/metals', (_req,res) => res.set('Cache-Control','no-store').json(ever.catalogue()));
+app.post('/ever/quote', (req,res) => {
+  try { res.json(ever.quote(req.body).publicQuote); }
+  catch (error) { res.status(400).json({error:error.message}); }
+});
+
 app.get('/health', (req, res) => {
 
   res.json({
@@ -480,7 +487,7 @@ app.post(Object.keys(onlineCollections).map(route => `/${route}/quote`), (req, r
 });
 
 app.post(
-  ['/create-payment-link', '/api/v1/payment-link', ...Object.keys(onlineCollections).map(route => `/${route}/payment-link`)],
+  ['/ever/payment-link', '/create-payment-link', '/api/v1/payment-link', ...Object.keys(onlineCollections).map(route => `/${route}/payment-link`)],
   async (req, res) => {
 
     console.log(
@@ -489,7 +496,15 @@ app.post(
 
     try {
 
-      if (Boolean(onlineCollection(req.path)) || req.path === '/api/v1/payment-link') {
+      let everOrder;
+      if (req.path === '/ever/payment-link') {
+        try { everOrder = ever.quote(req.body); }
+        catch (error) { return res.status(400).json({error:error.message}); }
+        if (req.body.expectedTotal !== everOrder.publicQuote.total) {
+          return res.status(409).json({error:'Prices changed. Review the new total before continuing.'});
+        }
+        req.body = {...everOrder.params,customerName:req.body.customerName,customerEmail:req.body.customerEmail};
+      } else if (Boolean(onlineCollection(req.path)) || req.path === '/api/v1/payment-link') {
         let dailyQuote;
         try { dailyQuote = quoteDaily(req.body, req.path === '/api/v1/payment-link' ? req.body.collection : onlineCollection(req.path)); }
         catch (error) { return res.status(400).json({ error: error.message }); }
@@ -536,7 +551,7 @@ app.post(
 
       // IMPORTANT:
       // Price is always recalculated on the server.
-      const pricingResult =
+      const pricingResult = everOrder?.result ??
         pricing.computePricing(
           buildPricingParams(req.body)
         );
@@ -605,6 +620,7 @@ app.post(
           merchantOrderId,
 
         metadata: {
+          ...(everOrder ? {engraving: pricingResult.everSpecs.find(([k]) => k === 'Engraving')?.[1] || ''} : {}),
 
           merchant_order_id:
             merchantOrderId,
@@ -1020,6 +1036,7 @@ function formatCurrencyDecimal(value) {
 
 function getCollectionDisplayName(collection) {
   const names = {
+    ever: 'EVER Life Diamonds',
     halo: 'Halo Ring Collection',
     tennis: 'Tennis Collection',
     dailySparkle: 'Daily Sparkle',
@@ -1130,6 +1147,7 @@ function addReceiptTermsPage(doc) {
 
 function receiptSpecifications(order) {
   const pricing = order.pricing || {};
+  if (order.collection === "ever") return pricing.everSpecs;
   const metal = pricing.metal || order.product.metal;
   const metals = { gold: 'Yellow gold', 'white-gold': 'White gold', 'rose-gold': 'Rose gold', platinum: 'Platinum', silver: 'Silver' };
   const purity = metal === 'silver' ? pricing.purity : null;

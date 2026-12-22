@@ -82,7 +82,17 @@ const NaturalSelector = (() => {
   document.getElementById('natural-clear').textContent='Clear other filters';
   document.getElementById('natural-clear').onclick=()=>{panel.querySelectorAll('.natural-filters input,.natural-filters select').forEach(e=>e.value=e.id==='natural-sort'?'asc':'');state.page=0;renderResults();};
   const dialog=document.createElement('dialog');dialog.id='diamondOriginDialog';dialog.setAttribute('aria-labelledby','originTitle');
-  dialog.innerHTML='<h2 id="originTitle">Which diamonds are we calculating?</h2><p>Choose your diamond type, then begin with your jewelry piece.</p><div class="origin-choices"><button type="button" data-origin="lab"><strong>Lab-grown diamonds</strong><span>Our existing Select and Luxe pricing</span></button><button type="button" data-origin="natural"><strong>Natural diamonds</strong><span>Choose shape, carat, colour, clarity and cut</span></button></div>';
+  dialog.innerHTML='<h2 id="originTitle">Choose your calculator</h2><p>Victoria Diamonds · Choose a diamond type</p><div class="origin-choices"><button type="button" data-origin="lab"><strong>Lab-grown diamonds</strong><span>Our existing Select and Luxe pricing</span></button><button type="button" data-origin="natural"><strong>Natural diamonds</strong><span>Choose shape, carat, colour, clarity and cut</span></button></div>';
+  const everChoice=document.createElement('div');
+  everChoice.className='origin-choices';
+  everChoice.innerHTML='<button type="button" id="chooseEver"><strong>EVER Life Diamonds</strong><span>Memorial diamonds, rings and pendants</span></button>';
+  everChoice.querySelector('button').onclick=()=>{
+    dialog.close();
+    const brand=document.querySelector('[data-brand=ever]');
+    brand.click();
+    brand.focus();
+  };
+  dialog.append(everChoice);
   document.body.append(dialog);
   dialog.addEventListener('cancel',e=>e.preventDefault());
   dialog.addEventListener('click',e=>{const button=e.target.closest('[data-origin]');if(!button)return;state.origin=button.dataset.origin;panel.hidden=state.origin!=='natural';labNodes.forEach(n=>n.hidden=state.origin==='natural');document.getElementById('diamondOriginLabel').textContent=state.origin==='natural'?'Natural diamonds':'Lab-grown diamonds';dialog.close();document.getElementById('collection').focus();if(state.origin==='lab')applyDesignLocks();renderSelected();});

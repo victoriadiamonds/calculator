@@ -11,6 +11,26 @@
     <div class="salon-brand">VICTORIA<span>DIAMONDS</span></div>
     <div class="salon-context">Jewelry Calculator<span>GBP</span></div>
   </header>
+  <nav class="brands" aria-label="Choose calculator"><button data-brand="victoria" aria-pressed="true">Victoria Diamonds</button><button data-brand="ever" aria-pressed="false">EVER Life Diamonds</button></nav>
+  <section id="ever-calculator" hidden><p class="salon-eyebrow">EVER Life Diamonds</p><h1>Memorial jewellery</h1><p>One life diamond, with or without an Essential setting. Base prices are in GBP. The total includes 20%.</p><form class="ever-pay">
+<fieldset>
+<label>Piece<select name="piece"></select></label>
+<label>Diamond<select name="weight"></select></label>
+<label>Colour / clarity<select name="grade"></select></label>
+<label>Essential metal<select name="metal"></select></label>
+<label>UK ring size<select name="size"><option>J</option><option>L</option><option selected>N</option><option>P</option><option>R</option></select></label>
+<label>Engraving (optional)<input name="engraving" maxlength="24"></label>
+<label>Delivery<select name="deliveryDestination"><option value="GB">United Kingdom</option><option value="international">International</option></select></label>
+<label>Payment<select name="paymentPercentage"><option value="100">Full payment</option><option value="50">50% deposit</option></select></label>
+<label>Full name<input name="customerName" required maxlength="120" autocomplete="name"></label>
+<label>Email address<input type="email" name="customerEmail" required maxlength="254" autocomplete="email"></label>
+</fieldset>
+<p role="status"></p>
+<small>Victoria Diamonds will email a secure Airwallex payment link. Confirm sample suitability and delivery arrangements with your designer before paying.</small>
+<button type="submit" class="pill" disabled>Email payment link</button>
+<button type="button">Review again</button>
+</form></section>
+  <script defer src="/ever-shop.js"></script>
   <main class="card">
     <div class="salon-intro">
       <p class="salon-eyebrow">Luxury collection pricing</p>

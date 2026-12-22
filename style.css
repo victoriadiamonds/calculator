@@ -1235,3 +1235,24 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px soli
 #naturalSelector .natural-shapes button[aria-pressed="true"] .diamond-shape-art{color:#26372c}
 #naturalSelector .natural-shapes button[aria-pressed="true"]::after{content:'✓';position:absolute;top:5px;right:7px;font-size:11px;font-weight:700;color:#26372c}
 @media(max-width:680px){.natural-shapes{gap:6px}#naturalSelector .natural-shapes button{min-height:94px;padding:14px 3px 10px;gap:8px}.natural-shapes .diamond-shape-art{width:36px;height:36px}.natural-shapes button .shape-name{font-size:11px;letter-spacing:0}}
+
+.ever-pay fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0;border:0;padding:0;min-width:0}
+.ever-pay label {display:grid;gap:6px;font:14px/1.5 Arial,sans-serif;min-width:0}
+.ever-pay input,.ever-pay select {box-sizing:border-box;width:100%;min-width:0;padding:8px;min-height:44px;border:1px solid #958b76;background:white;color:#262721;font-size:16px}
+.ever-pay [role=status] {white-space:pre-line;line-height:1.65;font-size:16px;margin:16px 0}
+.ever-pay small {display:block;line-height:1.5;font-size:13px}
+.ever-pay button {display:block;cursor:pointer;min-height:44px;margin:14px auto;width:100%;text-align:center;font-size:15px}
+.ever-pay button[type=submit] {background:#292c26;color:white;padding:14px;border:0;border-radius:30px}
+.ever-pay button[type=button] {background:transparent;color:inherit;text-decoration:underline;border:0}
+.ever-pay button:disabled {opacity:.55;cursor:default}
+.ever-pay [hidden] {display:none!important}
+@media(max-width:520px){.ever-pay fieldset{grid-template-columns:1fr}}
+
+main.card[hidden],#ever-calculator[hidden]{display:none!important}
+.brands{display:flex;max-width:620px;margin:24px auto;padding:0 16px}
+.brands button{flex:1;min-height:48px;background:transparent;color:#302b23;border:1px solid #9d927d;padding:10px;font:500 15px/1.35 Arial,sans-serif;cursor:pointer}
+.brands button[aria-pressed=true]{background:#292c26;color:white}
+#ever-calculator{box-sizing:border-box;max-width:760px;margin:32px auto;padding:clamp(18px,4vw,48px);background:white}
+#ever-calculator h1{font:normal clamp(30px,5vw,52px)/1.15 Georgia,serif;margin:12px 0}
+
+#chooseEver{grid-column:1/-1;border-color:#ad996e}
