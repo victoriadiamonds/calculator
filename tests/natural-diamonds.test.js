@@ -12,7 +12,7 @@ test('all workbook combinations have a 10 percent reduction rounded to pennies',
  assert.equal(catalogue.items[0].sourcePrice,950.83);
  assert.equal(catalogue.items[0].price,855.75);
  assert.equal(catalogue.priceReductionPercent,10);
- for(const item of catalogue.items) assert.equal(item.price,Math.floor((Math.round(item.sourcePrice*100)*9+5)/10)/100);
+ for(const item of catalogue.items.filter(d=>!d.id.startsWith('natural-accent-'))) assert.equal(item.price,Math.floor((Math.round(item.sourcePrice*100)*9+5)/10)/100);
 });
 test('natural quotes use authoritative prices, preserve pence and deposits',()=>{
  const q=quoteDaily({...input,diamonds:[{...input.diamonds[0],price:1,carat:'5.00',quality:'select'}]});
@@ -46,7 +46,12 @@ test('audited smaller sizes have source evidence, correct grades and exactly one
  assert.equal(added.length,1369);
  assert.deepEqual([...new Set(added.map(d=>d.carat))].sort((a,b)=>a-b),[.25,.5,.75]);
  assert.ok(added.every(d=>d.sourceDiamondCode&&d.source&&d.auditedAt&&d.priceBasis));
- assert.ok(!catalogue.items.some(d=>[.05,.1,.15].includes(d.carat)));
+ const accents=catalogue.items.filter(d=>d.id.startsWith('natural-accent-') || [.05,.1,.15,.2].includes(d.carat));
+ assert.deepEqual(accents.map(d=>[d.id,d.carat,d.price]).sort((a,b)=>a[1]-b[1]),[
+   ['natural-accent-5',.05,30],['natural-accent-10',.1,60],
+   ['natural-accent-15',.15,90],['natural-accent-20',.2,120]
+ ]);
+ assert.ok(accents.every(d=>d.shape==='Round' && d.colour==='I' && d.clarity==='VS2'));
  const stone=added.find(d=>d.carat===.5);
  const result=pricing.computePricing({...input,diamonds:[{naturalId:stone.id,qty:3},{naturalId:added[0].id,qty:1}]});
  assert.equal(result.diamondPrice,Math.round((stone.price*3+added[0].price)*100)/100);

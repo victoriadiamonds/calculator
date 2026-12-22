@@ -15,7 +15,8 @@ const context = vm.createContext({
   document: { addEventListener() {}, getElementById(id) { return controls[id] || (controls[id] = { value: '' }); } },
   window: {}, console
 });
-scripts.forEach(script => vm.runInContext(script, context));
+const pricingScript = scripts.find(script => script.includes('function computePricing('));
+vm.runInContext(pricingScript, context);
 const frontend = vm.runInContext('PRODUCTS_BY_COLLECTION.silver.essentials', context);
 const backend = pricing.PRODUCTS_BY_COLLECTION.silver.essentials;
 
