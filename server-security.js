@@ -46,6 +46,12 @@ function installSecurity(app, root) {
     }
     next();
   });
+  // Once the staff calculator is hosted privately (Cloudflare Pages + Access), set SERVE_STAFF_UI=false:
+  // this server then exposes only the API, not the staff page or the natural diamond source data.
+  if (process.env.SERVE_STAFF_UI === 'false') {
+    app.get(['/', '/index.html'], (req, res) => res.status(404).type('text').send('Not found'));
+    return;
+  }
   // Serve only browser assets, never server code, archives, tests, or lockfiles.
   const assets = new Set(['/ever-shop.js', '/style.css', '/natural-selector.js', '/natural-diamonds-data.js', '/prism-controls.js']);
   const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

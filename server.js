@@ -19,7 +19,9 @@ app.use(cors({
     'https://victoriadiamonds.github.io',
     'https://victoria-diamonds.com',
     'https://www.victoria-diamonds.com',
-    'http://localhost:3000'
+    'http://localhost:3000',
+    // The staff calculator when hosted separately (Cloudflare Pages), e.g. https://<project>.pages.dev
+    ...String(process.env.STAFF_UI_ORIGIN || '').split(',').map(origin => origin.trim()).filter(Boolean)
   ],
   credentials: true
 }));

@@ -66,7 +66,8 @@ if (document.getElementById('ever-calculator')) {
   const panel = document.getElementById('ever-calculator');
   const form = panel.querySelector('form'), fields = form.elements;
   const brands = document.querySelectorAll('[data-brand]');
-  const refresh = everCheckout(form,'',()=>{
+  const api = window.calculatorApi ? calculatorApi('') : '';
+  const refresh = everCheckout(form,api,()=>{
     const piece = fields.piece.value;
     fields.size.parentElement.hidden = !['ring','bypass'].includes(piece);
     fields.metal.parentElement.hidden = fields.engraving.parentElement.hidden = piece === 'loose';
@@ -83,7 +84,7 @@ if (document.getElementById('ever-calculator')) {
     }
     if (!ready) {
       try {
-        const r = await fetch('/api/v1/ever/metals');
+        const r = await fetch(api+'/api/v1/ever/metals');
         const c = await r.json();
         if (ready) return;
         const fill = (k,list)=>list.forEach(([v,label])=>fields[k].add(new Option(label,v)));
