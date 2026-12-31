@@ -11,6 +11,8 @@
 
 ## Private staff calculator (Cloudflare Pages + Access)
 
+**Existing exposure (found 2026-12-31):** a Cloudflare Pages project named `calculator` (`calculator-9do.pages.dev`) is connected to this repository through Git and publishes the whole repository on every push, branch previews included: `server.js`, `pricing.js`, the rule files and the natural diamond data are all readable there. Either delete that project, or reuse it as the staff host: set its build command to `node tools/deploy-staff.cjs --build --api https://calculator-oofl.onrender.com` and its output directory to `dist/staff`, and put Cloudflare Access on `calculator-9do.pages.dev` and `*.calculator-9do.pages.dev` **before** changing the build. Then set `STAFF_UI_ORIGIN=https://calculator-9do.pages.dev`.
+
 The staff page (`index.html`, with its pricing tables, margin and discount controls) and `natural-diamonds-data.js` (supplier-derived prices) are public on Render until this is done. GitHub Pages cannot be private on a personal account, so the page is hosted on Cloudflare Pages behind Cloudflare Access, and Render keeps only the API.
 
 1. `node tools/deploy-staff.cjs --placeholder` (or upload `dist/1-placeholder.zip` from `--zip` in the Cloudflare dashboard) creates the Pages project `victoria-diamonds-staff` with an empty page.
