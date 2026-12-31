@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <title>Victoria Diamonds Jewelry Price Calculator</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- API origin for quotes, payment links and receipts. Empty: the server that served this page. The Cloudflare build fills it in. -->
+  <meta name="calculator-api" content="" />
+  <script>window.calculatorApi = path => (document.querySelector('meta[name="calculator-api"]')?.content || '') + path;</script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -30,7 +33,7 @@
 <button type="submit" class="pill" disabled>Email payment link</button>
 <button type="button">Review again</button>
 </form></section>
-  <script defer src="/ever-shop.js"></script>
+  <script defer src="ever-shop.js"></script>
   <main class="card">
     <div class="salon-intro">
       <p class="salon-eyebrow">Luxury collection pricing</p>
@@ -454,6 +457,9 @@
       essentials: { label: '✦ Essentials', emoji: '✦', color: '#2d7d46', tierLabel: 'S' },
       signature: { label: '◆ Signature', emoji: '◆', color: '#b8860b', tierLabel: 'M' }
     };
+
+    // Tiers without a badge (tennis 'premium') show none, instead of throwing and leaving the total stale.
+    const tierBadge = (className, key) => TIERS[key] ? '<' + (className === 'tier-badge' ? 'span' : 'div') + ' class="' + className + '" style="--tier-color:' + TIERS[key].color + '">' + TIERS[key].label + '</' + (className === 'tier-badge' ? 'span' : 'div') + '>' : '';
 
     const TIER_TO_PACKAGE = {
       essentials: 'essential',
@@ -1030,8 +1036,7 @@
         tierKey = getProductInherentTier(collection, prod.id) || 'essentials';
       }
       const wrapper = document.getElementById('tierBadgeWrapper');
-      const tierInfo = TIERS[tierKey];
-      wrapper.innerHTML = '<span class="tier-badge" style="--tier-color:' + tierInfo.color + '">' + tierInfo.label + '</span>';
+      wrapper.innerHTML = tierBadge('tier-badge', tierKey);
     }
 
     function populateProducts(){
@@ -1074,7 +1079,7 @@
         const collection = document.getElementById('collection').value;
         const tierKey = getProductInherentTier(collection, prod.id) || 'essentials';
         const tierInfo = TIERS[tierKey];
-        document.getElementById('modelName').value = prod.fixedPrice !== undefined ? prod.name : prod.name + ' (' + tierInfo.tierLabel + ')';
+        document.getElementById('modelName').value = prod.fixedPrice !== undefined || !tierInfo ? prod.name : prod.name + ' (' + tierInfo.tierLabel + ')';
       } else {
         document.getElementById('modelName').value = '';
       }
@@ -1472,12 +1477,11 @@ const prismRule=ORDER_CONFIGURATION_RULES[prod.id];
         return html;
       }
       const collectionName = getCollectionName(p.collection);
-      const tierInfo = TIERS[p.tierKey];
       const metal = p.metal;
       const metalLabel = ['gold','white-gold'].includes(metal) ? document.getElementById('karat').value + (document.getElementById('metal').value === 'white-gold' ? 'K White Gold' : 'K Gold') : (metal === 'silver' ? document.getElementById('purity').value + ' silver' : '950 platinum');
       const qualityLabels = { luxe: 'Luxe', select: 'Select' };
 
-      var html = '<div class="result-tier-badge" style="--tier-color:' + tierInfo.color + '">' + tierInfo.label + '</div>' +
+      var html = tierBadge('result-tier-badge', p.tierKey) +
         '<div><strong>Collection:</strong> ' + collectionName + '</div>' +
         '<div><strong>Product:</strong> ' + prod.name + '</div>' +
         '<div><strong>Model name:</strong> ' + (document.getElementById('modelName').value.trim() || '(none)') + '</div>' +
@@ -1525,9 +1529,8 @@ const prismRule=ORDER_CONFIGURATION_RULES[prod.id];
 
     function buildPriceOnRequestMarkup(prod, p){
       const collectionName = getCollectionName(p.collection);
-      const tierInfo = TIERS[p.tierKey];
       const typeLabel = TYPE_LABELS[p.type] || 'This item';
-      return '<div class="result-tier-badge" style="--tier-color:' + tierInfo.color + '">' + tierInfo.label + '</div>' +
+      return tierBadge('result-tier-badge', p.tierKey) +
         '<div><strong>Collection:</strong> ' + collectionName + '</div>' +
         '<div><strong>Product:</strong> ' + prod.name + '</div>' +
         '<div><strong>Type:</strong> ' + typeLabel + '</div>' +
@@ -1800,119 +1803,6 @@ const prismRule=ORDER_CONFIGURATION_RULES[prod.id];
       };
     }
 
-    async function initializeAirwallexDropin(clientSecret) {
-      if (!window.AirwallexComponentsSDK) {
-        throw new Error('Airwallex SDK not loaded');
-      }
-
-      const container = document.getElementById('airwallex-dropin');
-      container.innerHTML = '';
-
-      try {
-        await window.AirwallexComponentsSDK.init({
-          env: (window.AIRWALLEX_ENV === 'production') ? 'prod' : 'demo',
-          enabledElements: ['payments']
-        });
-        airwallexDropin = await window.AirwallexComponentsSDK.createElement('dropIn', {
-          intent_id: currentPaymentIntent.paymentIntentId,
-          client_secret: clientSecret,
-          currency: 'GBP'
-        });
-        airwallexDropin.mount('airwallex-dropin');
-        airwallexDropin.on('ready', () => {
-          document.getElementById('paymentStatus').textContent = 'Enter your payment details below.';
-          document.getElementById('submitPayment').disabled = true;
-        });
-        airwallexDropin.on('success', () => {
-          document.getElementById('paymentStatus').textContent = 'Payment successful. Confirming your order…';
-          document.getElementById('submitPayment').disabled = true;
-        });
-        airwallexDropin.on('error', (error) => {
-          console.error('Airwallex Drop-in error:', error);
-          document.getElementById('paymentStatus').textContent = 'Payment error. Please review your details and try again.';
-        });
-      } catch (error) {
-        console.error('Failed to initialize Airwallex Drop-in:', error);
-        document.getElementById('paymentStatus').textContent = 'Unable to load payment form. Please try again.';
-        throw error;
-      }
-    }
-
-    /*
-    function showMockPaymentForm() {
-      const container = document.getElementById('airwallex-dropin');
-      container.innerHTML = `
-        <div style="padding: 20px; background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px dashed rgba(255,255,255,0.2);">
-          <h4 style="margin-top: 0; color: #b8860b;">⚠ DEVELOPMENT MODE - Mock Payment</h4>
-          <p style="font-size: 0.9rem; color: #aaa; margin-bottom: 16px;">
-            The Airwallex Drop-in requires valid Payment Acceptance credentials to load.
-            Your current credentials don't have Payment Acceptance enabled.
-          </p>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn" onclick="simulatePaymentSuccess()">Simulate Successful Payment</button>
-            <button type="button" class="btn secondary" onclick="simulatePaymentFailed()">Simulate Failed Payment</button>
-          </div>
-          <p style="font-size: 0.8rem; color: #888; margin-top: 12px;">
-            In production with real credentials, the Airwallex Drop-in payment form would appear here.
-          </p>
-        </div>
-      `;
-    }
-
-    function simulatePaymentSuccess() {
-      document.getElementById('paymentStatus').textContent = 'Payment successful! (Simulated)';
-      document.getElementById('submitPayment').disabled = true;
-      // Simulate webhook processing
-      setTimeout(() => {
-        alert('Payment simulated as successful! In production, the webhook would mark the order as paid.');
-        closePaymentModal();
-      }, 1000);
-    }
-
-    function simulatePaymentFailed() {
-      document.getElementById('paymentStatus').textContent = 'Payment failed. Please try again. (Simulated)';
-      document.getElementById('submitPayment').disabled = false;
-    }
-
-    */
-
-    async function createPaymentIntent() {
-      const orderData = getOrderDataForPayment();
-      if (!orderData) {
-        throw new Error('Invalid order data');
-      }
-
-      const status = document.getElementById('paymentStatus');
-      status.textContent = 'Creating payment session...';
-
-      try {
-        const resp = await fetch('/create-payment-intent', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderData)
-        });
-
-        const json = await resp.json();
-
-        if (!resp.ok) {
-          throw new Error(json.error || 'Failed to create payment intent');
-        }
-
-        currentPaymentIntent = {
-          paymentIntentId: json.paymentIntentId,
-          clientSecret: json.clientSecret,
-          merchantOrderId: json.merchantOrderId,
-          amount: json.amount
-        };
-
-        return currentPaymentIntent;
-      } catch (error) {
-        console.error('PaymentIntent creation failed:', error);
-        status.textContent = 'Unable to start payment. Please try again.';
-        throw error;
-      }
-    }
-
     let receiptWaitTimer;
     let paymentLinkSending = false;
 
@@ -1927,7 +1817,7 @@ const prismRule=ORDER_CONFIGURATION_RULES[prod.id];
       document.getElementById('sentEmail').textContent = email;
       ready.textContent = '';
       [view, download].forEach(link => { link.removeAttribute('href'); link.setAttribute('aria-disabled', 'true'); });
-      const receiptUrl = '/order-receipt/' + encodeURIComponent(orderId);
+      const receiptUrl = calculatorApi('/order-receipt/') + encodeURIComponent(orderId);
       const availableAt = Date.now() + 30000;
       function updateReceiptWait() {
         const remaining = Math.max(0, Math.ceil((availableAt - Date.now()) / 1000));
@@ -1976,7 +1866,7 @@ const prismRule=ORDER_CONFIGURATION_RULES[prod.id];
       }
 
       try {
-        const resp = await fetch('/create-payment-link', {
+        const resp = await fetch(calculatorApi('/create-payment-link'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(orderData)
